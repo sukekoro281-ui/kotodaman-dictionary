@@ -354,7 +354,11 @@
 .compound-foot{font-size:11px;color:#64748b;margin-top:3px}
 .compound-more{display:block;margin:9px auto 0;background:#e8f0ff;color:#2357a5;font-size:12px;padding:7px 12px;min-height:32px}
 @media(max-width:600px){.compound-panel{padding:9px;margin:9px 0}.compound-grid{grid-template-columns:1fr;gap:6px}.compound-card{padding:8px}.compound-full{font-size:17px}}
-</style><meta name="app-build" content="20261112-history10-compound-toggle"><meta name="theme-color" content="#2563eb"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="コトダマン辞書"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"></head><body><main class="wrap"><h1>コトダマン デッキことば検索</h1><div class="sub">キャラ名を選んで12体を登録。デッキの文字で作れる言葉を検索・共有できます。</div> <a href="update-history.html" style="display:inline-flex;align-items:center;gap:4px;margin:6px 0 0;color:#2563eb;font-weight:700;font-size:13px;text-decoration:underline;text-underline-offset:3px">更新履歴を見る</a>
+
+/* Local rejected-word list */
+.exclude-word-btn{background:#fff;color:#a33b3b;border:1px solid #e8caca;border-radius:7px;padding:4px 8px;min-height:29px;font-size:12px;font-weight:600;box-shadow:none;white-space:nowrap;cursor:pointer}
+.exclude-word-btn:hover{background:#fff1f1}.exclude-manager{margin:8px 0;color:#475569;font-size:13px}.exclude-manager summary{cursor:pointer;padding:5px 0;font-weight:600}.exclude-editor{padding:8px;border:1px solid #dce5f2;border-radius:8px;display:flex;gap:7px;flex-wrap:wrap;align-items:center}.exclude-editor input{font-size:16px;min-width:0;flex:1;max-width:220px}.exclude-list{width:100%;max-height:180px;overflow:auto;display:flex;flex-wrap:wrap;gap:6px}.exclude-pair{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap}.exclude-pair .exclude-word-btn{font-size:11px;min-height:26px}.exclude-notice{font-size:12px;color:#64748b;width:100%;margin:0}.exclude-item{display:inline-flex;align-items:center;gap:5px;padding:3px 6px;background:#f4f7fb;border-radius:6px}
+</style><meta name="app-build" content="20261130-word-exclusions"><meta name="theme-color" content="#2563eb"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="コトダマン辞書"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"></head><body><main class="wrap"><h1>コトダマン デッキことば検索</h1><div class="sub">キャラ名を選んで12体を登録。デッキの文字で作れる言葉を検索・共有できます。</div> <a href="update-history.html" style="display:inline-flex;align-items:center;gap:4px;margin:6px 0 0;color:#2563eb;font-weight:700;font-size:13px;text-decoration:underline;text-underline-offset:3px">更新履歴を見る</a>
 
 
 <section class="panel" id="deckPanel"><div class="notice" style="margin:0 0 14px;background:#ecfdf5;border-color:#a7f3d0;color:#065f46">共通デッキ一覧：登録したデッキは全員に自動で反映されます。ログイン不要で閲覧・編集できます。</div><div class="head"><h2>① デッキ・手札</h2></div><div class="deck-top-layout"><div class="deck-fields"><input id="deckName" placeholder="デッキ名（例：周回用）" class="grow" value="デッキ1"><select id="savedDecks" aria-label="保存済みデッキ"><option value="">みんなの保存済みデッキを選択</option></select></div><div class="deck-actions" aria-label="デッキ操作"><div class="deck-action-row deck-action-primary"><button id="loadDeck" class="secondary" type="button">共有デッキを編集</button><div class="deck-action-group"><button class="secondary" id="saveDeck">全員に保存</button><button id="deleteDeck" class="danger" type="button">削除</button><button id="clearDeck" class="secondary">12体をクリア</button></div></div><div class="deck-action-row deck-action-secondary"><span id="handCount" class="tab" aria-live="polite">手札 0/4</span><div class="deck-action-group"><button class="secondary" id="clearHand" type="button">手札解除</button><button id="deckEditMode" class="secondary" type="button">カード編集</button></div></div></div></div><span id="draftStatus" hidden></span><div class="deck-info-line"><span id="handStatus" class="hint" aria-live="polite">キャラのカードをタップして最大4体を選択</span><span class="catalog-badge" id="catalogCount"></span></div><p class="hint" id="publicDeckStatus" aria-live="polite">共通デッキ一覧を読み込み中です。端末内の既存デッキは消えません。</p><div id="deck" class="grid"></div></section>
@@ -372,7 +376,7 @@
 <div class="compound-help">5＋5 / 5＋6 / 6＋5文字の2語が重なる組み合わせ。7マス中6マスだけ使う候補も表示します。辞書収録語の組み合わせで、ゲーム内成立は未確認です。</div>
 <div id="compoundResult" aria-live="polite"></div>
 </details>
-</section><div id="result" class="notice">辞書を読み込むと検索結果が表示されます。</div></section>
+</section><details id="excludedWordsManager" class="exclude-manager"><summary>除外ワード <span id="excludedWordsCount">0件</span></summary><div class="exclude-editor"><p class="exclude-notice">この端末のみ。予想コンボ内の部分語も、ここから個別に除外できます。</p><input id="excludedWordInput" type="text" autocomplete="off" placeholder="除外する言葉" aria-label="除外する言葉"><button type="button" id="excludeManual" class="exclude-word-btn">除外</button><div id="excludedWordsList" class="exclude-list"></div><p id="excludedWordsStatus" class="exclude-notice" aria-live="polite"></p></div></details><div id="result" class="notice">辞書を読み込むと検索結果が表示されます。</div></section>
 <section class="panel" id="dictionaryPanel"><div class="head"><h2>③ ことば辞書</h2><span id="dictBadge" class="tab">未読み込み</span></div><p class="hint">WordMaster由来の読みを統合した辞書を自動で読み込みます。一般辞書（JMdict）を使いません。ゲームデータへの収録と実際の成立は完全には同義とは限りません。</p></section>
 <section class="panel" id="supplementPanel"><details class="manual-words"><summary>辞書の不足語を補完 <span class="tab" id="extraBadge">追加 0語</span></summary><div class="manual-words-content">
 <p class="hint">ゲーム内で成立を確認した言葉を登録できます。追加語は検索候補・部分語・予測コンボに反映され、この端末に保存されます。他の端末や友人へはTXTを書き出して渡せます。</p>
@@ -676,10 +680,35 @@ const extraKey='kotodaman-extra-words-v1';
 let extraWords=[];
 let publicVerifiedWords=[];
 try { const persisted=JSON.parse(localStorage.getItem(extraKey)||'[]'); if(Array.isArray(persisted))extraWords=parseWords(persisted); } catch(e) {}
+const excludedWordsKey='kotodaman-excluded-words-v1';
+let excludedWords=new Set();
+try{const saved=JSON.parse(localStorage.getItem(excludedWordsKey)||'[]');if(Array.isArray(saved))excludedWords=new Set(parseWords(saved));}catch(e){}
+function renderExcludedWords(){
+ const list=el('excludedWordsList');list.replaceChildren();el('excludedWordsCount').textContent=`${excludedWords.size}件`;
+ if(!excludedWords.size){list.textContent='除外した言葉はありません。';return;}
+ for(const word of [...excludedWords].sort((a,b)=>a.localeCompare(b,'ja'))){
+  const item=document.createElement('span');item.className='exclude-item';item.append(document.createTextNode(word));
+  const restore=document.createElement('button');restore.type='button';restore.className='exclude-word-btn';restore.textContent='復元';restore.setAttribute('aria-label',word+'を復元');restore.onclick=()=>changeExcludedWord(word,false);item.append(restore);list.append(item);
+ }
+}
+function changeExcludedWord(raw,exclude=true){
+ const word=kana(raw),status=el('excludedWordsStatus');
+ if(!parseWords([word]).length){status.textContent='ひらがな2〜12文字の言葉を入力してください。';return false;}
+ if(exclude&&excludedWords.has(word)){status.textContent='既に除外されています。';return false;}
+ if(exclude&&!confirm(`「${word}」を今後の検索候補・予想コンボから除外しますか？`))return false;
+ const next=new Set(excludedWords);if(exclude)next.add(word);else next.delete(word);
+ try{localStorage.setItem(excludedWordsKey,JSON.stringify([...next]));}catch(e){status.textContent='端末に保存できないため変更しませんでした。';alert(status.textContent);return false;}
+ excludedWords=next;renderExcludedWords();rebuildDictionary();status.textContent=exclude?`「${word}」を除外しました。`:`「${word}」を復元しました。`;return true;
+}
+function makeExcludeButton(word,label='除外'){
+ const btn=document.createElement('button');btn.type='button';btn.className='exclude-word-btn';btn.textContent=label;btn.setAttribute('aria-label',word+'を除外');btn.addEventListener('click',()=>changeExcludedWord(word));return btn;
+}
+el('excludeManual').addEventListener('click',()=>{const input=el('excludedWordInput');if(changeExcludedWord(input.value))input.value='';});
+renderExcludedWords();
 function rebuildDictionary(){
   // Invalidate overlapping-word candidates when the dictionary is rebuilt.
   compoundCachedKey=null;
-  const primary=[...baseWords,...referenceVerifiedWords,...publicVerifiedWords,...extraWords,...adjectiveSaFiveCandidates,...adjectiveSaSixSevenCandidates];
+  const primary=[...baseWords,...referenceVerifiedWords,...publicVerifiedWords,...extraWords,...adjectiveSaFiveCandidates,...adjectiveSaSixSevenCandidates].filter(word=>!excludedWords.has(word));
   gameWordSet=new Set(primary);
   generalWordSet=new Set();
   words=[...new Set(primary)];
@@ -1023,7 +1052,7 @@ function drawWallCandidate(entry,zone){
  if(entry.handPossible&&activeHand.length)row.classList.add('hand-first');
  const left=document.createElement('div');
  const head=document.createElement('div');head.className='result-main';
- const title=document.createElement('strong');title.textContent=entry.word;head.append(title);
+ const title=document.createElement('strong');title.textContent=entry.word;head.append(title,makeExcludeButton(entry.word));
  const score=document.createElement('span');score.className='combo-count';
  score.textContent=`区間コンボ候補 ${entry.combo.count}`;head.append(score);
  const status=document.createElement('span');status.className=entry.buildable?'hand-first-label':'chip';
@@ -1194,7 +1223,7 @@ function renderCompoundResults(pattern){
   const pair=document.createElement('div');pair.className='compound-pair';
   const a=document.createElement('span');a.className='compound-first';a.textContent=item.a;
   const b=document.createElement('span');b.className='compound-second';b.textContent=item.b;
-  pair.append(a,document.createTextNode(' ＋ '),b);
+  pair.append(a,makeExcludeButton(item.a,'除外'),document.createTextNode(' ＋ '),b,makeExcludeButton(item.b,'除外'));pair.classList.add('exclude-pair');
   const foot=document.createElement('div');foot.className='compound-foot';
   foot.textContent=`共通${item.overlap}文字 ／ 使用位置 ${item.base+1}〜${item.base+item.size}マス ／ 予想コンボ ${item.score}${item.buildable?' ／ デッキで作れる':''}${item.handPossible?' ／ 手札で作れる':''}`;
   card.append(top,pair,foot);grid.append(card);
@@ -1280,7 +1309,7 @@ function search(){
   const row=document.createElement('div');row.className='word';
   if(obj.handPossible&&activeHand.length)row.classList.add('hand-first');
   const left=document.createElement('div'),head=document.createElement('div');head.className='result-main';
-  const title=document.createElement('strong');title.textContent=obj.word;head.append(title);
+  const title=document.createElement('strong');title.textContent=obj.word;head.append(title,makeExcludeButton(obj.word));
   const lenBadge=document.createElement('span');lenBadge.className='length-badge';lenBadge.textContent=`${[...obj.word].length}文字`;head.append(lenBadge);
   const comboBadge=document.createElement('span');comboBadge.className='combo-count';comboBadge.textContent=`予想コンボ数 ${combo.count}`;head.append(comboBadge);
   const mark=document.createElement('span');mark.className=obj.buildable?'hand-first-label':'chip';
